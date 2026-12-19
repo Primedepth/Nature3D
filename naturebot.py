@@ -2,6 +2,8 @@ import discord
 from discord.ext import commands
 import asyncio
 import os
+from flask import Flask
+from threading import Thread
 
 TOKEN = os.getenv("TOKEN")
 HELP_CHANNEL_ID = int(os.getenv("HELP_CHANNEL_ID", "123456789012345678"))
@@ -81,5 +83,16 @@ async def close(ctx):
         await ctx.channel.delete(reason="Ticket closed")
     else:
         await ctx.send("This command only works in ticket channels!")
+
+# --- KEEP ALIVE FOR RENDER WEB SERVICE ---
+app = Flask('')
+@app.route('/')
+def home():
+    return "Nature3D Bot is Online!"
+
+def run():
+    app.run(host='0.0.0.0', port=int(os.environ.get("PORT", 10000)))
+
+Thread(target=run).start()
 
 bot.run(TOKEN)
